@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Dünyanın En Güzeli</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #ff3366;
+      --bg: #0f0c1b;
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      background-color: var(--bg);
+      background-image: radial-gradient(circle at center, #2a113a 0%, var(--bg) 100%);
+      color: white;
+      font-family: 'Montserrat', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .container {
+      text-align: center;
+      z-index: 10;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .question {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 6vw, 3rem);
+      margin-bottom: 40px;
+      line-height: 1.4;
+      text-shadow: 0 0 20px rgba(255, 51, 102, 0.5);
+    }
+
+    .btn {
+      background: linear-gradient(45deg, #ff3366, #ff6b8b);
+      border: none;
+      border-radius: 50px;
+      color: white;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      font-size: clamp(1rem, 4vw, 1.3rem);
+      padding: 18px 40px;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(255, 51, 102, 0.4);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+      transition: all 0.5s ease;
+    }
+
+    .btn:hover::before {
+      left: 100%;
+    }
+
+    .btn:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 15px 40px rgba(255, 51, 102, 0.6);
+    }
+    
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .camera-container {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.9);
+      display: flex;
+    }
+
+    .camera-container.show {
+      opacity: 1;
+      pointer-events: all;
+      transform: scale(1);
+    }
+
+    .mirror-frame {
+      position: relative;
+      width: 85vw;
+      max-width: 350px;
+      height: 60vh;
+      max-height: 500px;
+      border-radius: 24px;
+      padding: 8px;
+      background: linear-gradient(45deg, #ffd700, #ff007f, #8a2be2, #ff8c00);
+      background-size: 400% 400%;
+      animation: gradientBG 4s ease infinite;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6), 0 0 40px rgba(255, 20, 147, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 18px;
+      background-color: #050505;
+      transform: scaleX(-1); /* Ayna efekti için görüntüyü ters çevir */
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+    }
+
+    .revelation-text {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.5rem, 5vw, 2.2rem);
+      margin-top: 30px;
+      color: #fff;
+      text-shadow: 0 0 15px rgba(255, 255, 255, 0.8), 0 0 30px rgba(255, 51, 102, 0.8);
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+      100% { transform: translateY(0px); }
+    }
+
+    .heart-particles {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 1;
+    }
+    
+    .floating-heart {
+      position: absolute;
+      color: var(--primary);
+      opacity: 0;
+      animation: floatUp 5s ease-in infinite;
+      filter: drop-shadow(0 0 5px rgba(255, 51, 102, 0.8));
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+      20% { opacity: 0.8; }
+      80% { opacity: 0.8; }
+      100% { transform: translateY(-20vh) scale(1.5); opacity: 0; }
+    }
+
+    .error-msg {
+      color: #ffb3c6;
+      margin-top: 20px;
+      font-size: 0.9rem;
+      background: rgba(255, 0, 50, 0.2);
+      padding: 10px 15px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 50, 100, 0.3);
+      display: none;
+      max-width: 80%;
+      text-align: center;
+    }
+    
+    .hidden {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: scale(0.8) !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="heart-particles" id="particles"></div>
+
+  <div class="container" id="step1">
+    <h1 class="question">Dünyanın en güzel kızını<br>görmek istiyor musun?</h1>
+    <button class="btn" id="startBtn">Evet, İstiyorum ❤️</button>
+    <div class="error-msg" id="errorMsg">Kamera açılamadı meleğim, kamerana erişim vermen veya tarayıcı ayarlarından izinleri açman gerekiyor :(</div>
+  </div>
+
+  <div class="container camera-container" id="step2">
+    <div class="mirror-frame">
+      <video id="videoElement" playsinline autoplay muted></video>
+    </div>
+    <h2 class="revelation-text">İşte Tam Karşımda! ✨</h2>
+  </div>
+
+  <script>
+    // Arkaplan uçuşan kalpler
+    const particlesContainer = document.getElementById('particles');
+    const heartSymbols = ['❤️', '💖', '✨', '💕', '🌸'];
+    const heartCount = window.innerWidth < 600 ? 10 : 20;
+    
+    for (let i = 0; i < heartCount; i++) {
+        let heart = document.createElement('div');
+        heart.classList.add('floating-heart');
+        heart.innerText = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+        heart.style.left = Math.random() * 100 + 'vw';
+        heart.style.animationDuration = (Math.random() * 4 + 4) + 's';
+        heart.style.animationDelay = Math.random() * 5 + 's';
+        heart.style.fontSize = (Math.random() * 15 + 15) + 'px';
+        particlesContainer.appendChild(heart);
+    }
+
+    const startBtn = document.getElementById('startBtn');
+    const step1 = document.getElementById('step1');
+    const step2 = document.getElementById('step2');
+    const video = document.getElementById('videoElement');
+    const errorMsg = document.getElementById('errorMsg');
+
+    startBtn.addEventListener('click', async () => {
+      startBtn.innerHTML = 'Açılıyor... ⏳';
+      startBtn.style.opacity = '0.7';
+      startBtn.style.pointerEvents = 'none';
+      errorMsg.style.display = 'none';
+
+      try {
+        // Özellikle ön kamerayı (user) istiyoruz
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: 'user'
+          },
+          audio: false
+        });
+
+        // 1. Ekranı gizle, 2. ekranı göster
+        step1.classList.add('hidden');
+        
+        setTimeout(() => {
+          step2.classList.add('show');
+          
+          video.srcObject = stream;
+          // Mobilde (iOS/Android) sorunsuz oynaması için
+          video.play().catch(e => console.error("Video oynatma hatası:", e));
+        }, 800); // 1. ekranın kaybolmasını bekliyoruz
+
+      } catch (err) {
+        console.error('Kamera hatası:', err);
+        startBtn.innerHTML = 'Evet, İstiyorum ❤️';
+        startBtn.style.opacity = '1';
+        startBtn.style.pointerEvents = 'all';
+        errorMsg.style.display = 'block';
+      }
+    });
+  </script>
+</body>
+</html>
